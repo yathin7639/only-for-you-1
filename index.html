@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRIORITY MESSAGE: HER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;900&family=Orbitron:wght@500;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* --- CORE VISUALS --- */
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-green: #0f0;
+            --bg-dark: #050505;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            cursor: crosshair;
+        }
+
+        /* --- CRT EFFECT --- */
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+            background-size: 100% 4px;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* --- SLIDE LOGIC --- */
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform: scale(1.1);
+            filter: blur(20px);
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+            filter: blur(0);
+            z-index: 10;
+        }
+
+        /* --- TYPOGRAPHY & ELEMENTS --- */
+        #slide1 { background: radial-gradient(circle, #0a0a0a 0%, #000 100%); }
+        
+        .glitch-header {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            color: white;
+            text-shadow: 2px 2px 0px var(--neon-pink), -2px -2px 0px var(--neon-blue);
+            animation: shake 2s infinite;
+        }
+
+        .btn-start {
+            margin-top: 30px;
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            font-family: 'Orbitron', sans-serif;
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+        .btn-start:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 50px var(--neon-blue);
+        }
+
+        /* --- TERMINAL SLIDE --- */
+        #slide2 { background: #000; }
+        .terminal {
+            width: 80%; max-width: 700px;
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--neon-green);
+            font-size: 1.3rem;
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+        .log-entry { margin-bottom: 10px; opacity: 0; } 
+
+        /* --- EMOTIONAL SLIDE --- */
+        #slide3 { background: linear-gradient(135deg, #100010 0%, #000000 100%); }
+
+        .scramble-box {
+            width: 85%;
+            max-width: 900px; /* Wider for text */
+            text-align: center;
+        }
+
+        .ride-or-die-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            color: var(--neon-pink);
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px var(--neon-pink);
+        }
+
+        .deep-msg {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #ddd;
+            min-height: 300px; /* Space reservation */
+        }
+        
+        .highlight { color: var(--neon-blue); font-weight: bold; text-shadow: 0 0 10px var(--neon-blue); }
+        .highlight-pink { color: var(--neon-pink); font-weight: bold; text-shadow: 0 0 10px var(--neon-pink); }
+
+        .status-badge {
+            margin-top: 30px;
+            border: 1px solid white;
+            padding: 15px 30px;
+            font-family: 'Orbitron', sans-serif;
+            display: inline-block;
+            background: rgba(255,255,255,0.05);
+            animation: pulse-white 2s infinite;
+        }
+
+        /* --- FINALE SLIDE --- */
+        #slide4 { background: #000; overflow: hidden; }
+        
+        .final-text-container {
+            position: relative;
+            z-index: 20;
+            text-align: center;
+            display: none; 
+        }
+
+        .final-hny {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5rem;
+            background: linear-gradient(90deg, #fff, #00f3ff, #ff00ff, #fff);
+            background-size: 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow 3s linear infinite;
+        }
+
+        .final-sub {
+            font-family: 'Share Tech Mono', monospace;
+            letter-spacing: 5px;
+            margin-top: 20px;
+            color: white;
+            border-top: 1px solid #333;
+            padding-top: 20px;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+        @keyframes rainbow { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+        @keyframes pulse-white { 0%, 100% { box-shadow: 0 0 10px rgba(255,255,255,0.1); } 50% { box-shadow: 0 0 25px rgba(255,255,255,0.5); } }
+        
+        #canvas { position: absolute; top:0; left:0; width:100%; height:100%; z-index: 1; }
+
+        .next-btn {
+            margin-top: 30px;
+            background: transparent;
+            border: 1px solid #555;
+            color: #888;
+            padding: 10px 30px;
+            cursor: pointer;
+            font-family: 'Share Tech Mono';
+            transition: 0.3s;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .next-btn.show { opacity: 1; pointer-events: all; }
+        .next-btn:hover { border-color: white; color: white; text-shadow: 0 0 10px white; }
+
+    </style>
+</head>
+<body>
+
+    <div class="scanlines"></div>
+
+    <div id="slide1" class="slide active">
+        <div class="glitch-header">IDENTITY</div>
+        <p style="letter-spacing: 4px; color: #888; margin-top:10px;">ENCRYPTED SIGNAL RECEIVED</p>
+        <button class="btn-start" onclick="initSystem()">DECRYPT</button>
+    </div>
+
+    <div id="slide2" class="slide">
+        <div class="terminal" id="terminalBox"></div>
+        <button class="next-btn" id="btn2" onclick="goToSlide(3)">ACCESS CORE MEMORY</button>
+    </div>
+
+    <div id="slide3" class="slide">
+        <div class="scramble-box">
+            <div class="ride-or-die-title" id="titleScramble"></div>
+            <div class="deep-msg" id="msgScramble"></div>
+            <div class="status-badge" id="statusScramble"></div>
+        </div>
+        <button class="next-btn" id="btn3" onclick="goToSlide(4)">INITIATE 2025</button>
+    </div>
+
+    <div id="slide4" class="slide">
+        <canvas id="canvas"></canvas>
+        <div class="final-text-container" id="finalContainer">
+            <div class="final-hny">HAPPY<br>NEW YEAR</div>
+            <div class="final-sub">SYSTEM UPGRADE: SUCCESSFUL.<br>ANOTHER YEAR OF US VS THE WORLD.</div>
+        </div>
+    </div>
+
+    <script>
+        // --- AUDIO SYSTEM (Web Audio API) ---
+        let audioCtx;
+        
+        function initAudio() {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+        }
+
+        function playTone(freq, type, duration, vol=0.1) {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playGlitchSound() {
+            if(!audioCtx) return;
+            const bufferSize = audioCtx.sampleRate * 0.1;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.05;
+            noise.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start();
+        }
+
+        function playBoom() {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1);
+        }
+
+        // --- SCRAMBLE TEXT LOGIC ---
+        class TextScramble {
+            constructor(el) {
+                this.el = el;
+                this.chars = '!<>-_\\/[]{}—=+*^?#________';
+                this.update = this.update.bind(this);
+            }
+            setText(newText) {
+                const oldText = this.el.innerText;
+                const length = Math.max(oldText.length, newText.length);
+                const promise = new Promise((resolve) => this.resolve = resolve);
+                this.queue = [];
+                for (let i = 0; i < length; i++) {
+                    const from = oldText[i] || '';
+                    const to = newText[i] || '';
+                    const start = Math.floor(Math.random() * 40);
+                    const end = start + Math.floor(Math.random() * 40);
+                    this.queue.push({ from, to, start, end });
+                }
+                cancelAnimationFrame(this.frameRequest);
+                this.frame = 0;
+                this.update();
+                return promise;
+            }
+            update() {
+                let output = '';
+                let complete = 0;
+                for (let i = 0, n = this.queue.length; i < n; i++) {
+                    let { from, to, start, end, char } = this.queue[i];
+                    if (this.frame >= end) {
+                        complete++;
+                        output += to;
+                    } else if (this.frame >= start) {
+                        if (!char || Math.random() < 0.28) {
+                            char = this.chars[Math.floor(Math.random() * this.chars.length)];
+                            this.queue[i].char = char;
+                        }
+                        output += `<span style="color: #555">${char}</span>`;
+                    } else {
+                        output += from;
+                    }
+                }
+                this.el.innerHTML = output;
+                if (Math.random() > 0.8) playGlitchSound();
+                if (complete === this.queue.length) {
+                    this.resolve();
+                } else {
+                    this.frameRequest = requestAnimationFrame(this.update);
+                    this.frame++;
+                }
+            }
+        }
+
+        // --- NAVIGATION & CONTENT ---
+        
+        function initSystem() {
+            initAudio(); 
+            playTone(600, 'square', 0.1);
+            setTimeout(() => playTone(800, 'square', 0.2), 100);
+            goToSlide(2);
+        }
+
+        function goToSlide(n) {
+            playTone(100, 'sawtooth', 0.5); 
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById('slide'+n).classList.add('active');
+
+            if(n === 2) runTerminal();
+            if(n === 3) runEmotion();
+            if(n === 4) runFinale();
+        }
+
+        function runTerminal() {
+            const logs = [
+                "SCANNING BIOMETRICS...",
+                "ERROR: NO DNA MATCH FOUND.",
+                "SEARCHING SOUL FREQUENCY...",
+                "MATCH FOUND: 100%",
+                "RELATIONSHIP TYPE: UNDEFINABLE.",
+                "LOADED: SHARED TRAUMA & INSIDE JOKES.",
+                "CONCLUSION: SISTER BY CHOICE."
+            ];
+            const term = document.getElementById('terminalBox');
+            let delay = 0;
+            logs.forEach((line, i) => {
+                delay += 800;
+                setTimeout(() => {
+                    playTone(400 + (i*50), 'square', 0.05); 
+                    term.innerHTML += `<div class="log-entry" style="animation: fade 0.2s forwards">${line}</div>`;
+                }, delay);
+            });
+            setTimeout(() => {
+                document.getElementById('btn2').classList.add('show');
+                playTone(1000, 'sine', 0.5); 
+            }, delay + 500);
+        }
+
+        function runEmotion() {
+            // 1. Header
+            const t1 = new TextScramble(document.getElementById('titleScramble'));
+            t1.setText("PROTOCOL: RIDE OR DIE");
+
+            // 2. Body Message (THE CURATED EDIT)
+            setTimeout(() => {
+                const t2 = new TextScramble(document.getElementById('msgScramble'));
+                const messageHTML = `
+                <strong style="color:white">QUERY: Why this glitch theme?</strong><br><br>
+                Because you hacked my defenses. You accessed my strengths and weaknesses when no one else could.
+                You debugged my lows and brought a critical <span class="highlight">SYSTEM UPDATE</span> to my life.<br><br>
+                You are the <span class="highlight">most important person</span> in my reality. 
+                If the world turns against you, I am right beside you. And if the world fights you, <span class="highlight">I am fighting the world</span>.`;
+                t2.setText(messageHTML);
+            }, 1200);
+
+            // 3. Status
+            setTimeout(() => {
+                const t3 = new TextScramble(document.getElementById('statusScramble'));
+                t3.setText("STATUS: PERMANENTLY STUCK WITH ME");
+                playTone(1200, 'sine', 0.4);
+                document.getElementById('btn3').classList.add('show');
+            }, 5500); // Increased delay to read text
+        }
+
+        function runFinale() {
+            startFireworks();
+            playBoom();
+            setTimeout(() => {
+                document.getElementById('finalContainer').style.display = 'block';
+                setInterval(() => { if(Math.random()>0.7) playTone(100 + Math.random()*200, 'sawtooth', 0.2); }, 100);
+            }, 1000);
+        }
+
+        // --- FIREWORKS ---
+        function startFireworks() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particles = [];
+            
+            function createPart(x, y) {
+                const colors = ['#00f3ff', '#ff00ff', '#0f0', '#fff'];
+                const c = colors[Math.floor(Math.random()*colors.length)];
+                for(let i=0; i<30; i++) {
+                    particles.push({
+                        x: x, y: y,
+                        vx: (Math.random()-0.5)*10,
+                        vy: (Math.random()-0.5)*10,
+                        alpha: 1, color: c
+                    });
+                }
+            }
+
+            function loop() {
+                requestAnimationFrame(loop);
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.fillStyle = 'rgba(0,0,0,0.1)';
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+                ctx.globalCompositeOperation = 'lighter';
+                
+                for(let i=particles.length-1; i>=0; i--) {
+                    let p = particles[i];
+                    p.x += p.vx; p.y += p.vy;
+                    p.vy += 0.05;
+                    p.alpha -= 0.015;
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI*2); ctx.fill();
+                    if(p.alpha <= 0) particles.splice(i,1);
+                }
+            }
+            
+            setInterval(() => {
+                createPart(Math.random()*canvas.width, Math.random()*canvas.height/2);
+            }, 500);
+
+            window.addEventListener('mousedown', (e) => {
+                playTone(200, 'square', 0.1);
+                createPart(e.clientX, e.clientY);
+            });
+
+            loop();
+        }
+
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `@keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }`;
+        document.head.appendChild(styleSheet);
+
+    </script>
+</body>
+</html>
